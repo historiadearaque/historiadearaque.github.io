@@ -10,9 +10,37 @@ function tocar(seg) {
   tela.replaceChildren(f);
   f.focus({ preventScroll: true });
 }
+
+// Cookies: o site não grava nenhum; só o vídeo do YouTube pode. Sem permissão, nada dele carrega.
+document.documentElement.classList.add('js');
+let pendente = null;
+const lerEscolha = () => { try { return localStorage.getItem('video-no-site'); } catch { return null; } };
+function avisar() {
+  document.querySelector('.cookies')?.remove();
+  const d = document.createElement('section');
+  d.className = 'cookies';
+  d.setAttribute('aria-label', 'Escolha de cookies');
+  d.innerHTML = `<div class="faixa"><p><strong>O nosso site não usa cookies. O vídeo do YouTube pode usar.</strong> Tu deixa o vídeo abrir aqui dentro? <a href="/privacidade/">Privacidade e cookies</a></p>
+<div><button type="button" value="sim">Permitir o vídeo</button><button type="button" value="nao">Não permitir</button></div></div>`;
+  d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem('video-no-site', b.value); } catch { /* navegador sem memória: pergunta de novo */ }
+    d.remove();
+    const seg = pendente;
+    pendente = null;
+    if (b.value === 'sim' && seg !== null) { tocar(seg); tela.scrollIntoView({ block: 'center' }); }
+    if (b.value === 'nao' && tela?.querySelector('iframe')) location.reload();
+  }));
+  document.body.append(d);
+  return d;
+}
+if (!lerEscolha()) avisar();
+document.querySelectorAll('.escolher').forEach(b => { b.hidden = false; b.addEventListener('click', () => { pendente = null; avisar().querySelector('button').focus(); }); });
 if (tela) document.querySelectorAll('[data-seg]').forEach(a => a.addEventListener('click', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  const escolha = lerEscolha();
+  if (escolha === 'nao') return; // o link abre no YouTube
   ev.preventDefault();
+  if (escolha !== 'sim') { pendente = a.dataset.seg; avisar().querySelector('button').focus(); return; }
   tocar(a.dataset.seg);
   tela.scrollIntoView({ block: 'center' });
 }));
@@ -74,7 +102,6 @@ if (comp) comp.addEventListener('click', async () => {
 // Arquivo da página inicial: carimbo e busca. Sem script, a lista inteira aparece.
 const arquivo = document.querySelector('.arquivo .fichas');
 if (arquivo) {
-  document.documentElement.classList.add('js');
   const limpo = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const fichas = [...arquivo.children].map(li => ({ li, texto: limpo(li.textContent) }));
   const botoes = [...document.querySelectorAll('.filtro')];
@@ -95,4 +122,15 @@ if (arquivo) {
   busca.addEventListener('input', filtrar);
   document.querySelector('.limpar').addEventListener('click', () => { selo = ''; busca.value = ''; filtrar(); busca.focus(); });
   filtrar();
+}
+
+// Imposto: média por segundo vezes o tempo de página aberta.
+const painel = document.querySelector('.painel');
+if (painel) {
+  const inicio = performance.timeOrigin;
+  const porSegundo = Number(painel.dataset.porSegundo);
+  const contar = () => { painel.textContent = 'R$ ' + Math.floor((Date.now() - inicio) / 1000 * porSegundo).toLocaleString('pt-BR'); };
+  document.querySelector('.legenda-painel').textContent = 'É quanto o Brasil pagou de imposto, em média, desde que tu abriu esta página.';
+  contar();
+  setInterval(contar, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1000 : 100);
 }
