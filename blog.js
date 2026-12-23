@@ -1,0 +1,72 @@
+// O vídeo só carrega do YouTube quando a pessoa pede.
+const tela = document.querySelector('.tela[data-yt]');
+function tocar(seg) {
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${tela.dataset.yt}?autoplay=1&rel=0&start=${seg}`;
+  f.title = 'Vídeo: ' + document.querySelector('h1').textContent;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  tela.replaceChildren(f);
+  f.focus({ preventScroll: true });
+}
+if (tela) document.querySelectorAll('[data-seg]').forEach(a => a.addEventListener('click', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  ev.preventDefault();
+  tocar(a.dataset.seg);
+  tela.scrollIntoView({ block: 'center' });
+}));
+
+// O número da fonte abre a fonte ali mesmo, embaixo do parágrafo.
+document.querySelectorAll('.cit').forEach(c => {
+  c.setAttribute('aria-expanded', 'false');
+  c.addEventListener('click', ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    const aberta = c.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.nota-fonte').forEach(n => n.remove());
+    document.querySelectorAll('.cit[aria-expanded=true]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    if (aberta) return;
+    const n = document.createElement('div');
+    n.className = 'nota-fonte';
+    n.setAttribute('role', 'note');
+    n.innerHTML = document.querySelector(c.getAttribute('href')).innerHTML;
+    c.closest('p').after(n);
+    c.setAttribute('aria-expanded', 'true');
+  });
+});
+
+// Índice: marca onde a pessoa está; no celular começa fechado.
+const indice = document.querySelector('.indice details');
+if (indice) {
+  const estreito = matchMedia('(max-width:62rem)');
+  const ajustar = () => { indice.open = !estreito.matches; };
+  ajustar();
+  estreito.addEventListener('change', ajustar);
+  const itens = [...indice.querySelectorAll('a')];
+  itens.forEach(a => a.addEventListener('click', () => { if (estreito.matches) indice.open = false; }));
+  const partes = itens.map(a => document.querySelector(a.getAttribute('href')));
+  let pedido = false;
+  const marcar = () => {
+    pedido = false;
+    let atual = -1;
+    partes.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .35) atual = i; });
+    if (atual < 0) indice.scrollTop = 0;
+    itens.forEach((a, i) => {
+      if (i !== atual) return a.removeAttribute('aria-current');
+      if (a.hasAttribute('aria-current')) return;
+      a.setAttribute('aria-current', 'true');
+      if (!estreito.matches) indice.scrollTop = a.offsetTop - indice.clientHeight / 2;
+    });
+  };
+  addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(marcar); } }, { passive: true });
+  marcar();
+}
+
+const comp = document.querySelector('.compartilhar');
+if (comp) comp.addEventListener('click', async () => {
+  const url = document.querySelector('link[rel=canonical]').href;
+  if (navigator.share) { try { await navigator.share({ title: comp.dataset.titulo, url }); } catch { /* a pessoa desistiu */ } return; }
+  try { await navigator.clipboard.writeText(url); comp.textContent = 'Link copiado'; } catch { comp.textContent = url; }
+  setTimeout(() => { comp.textContent = 'Compartilhar esta história'; }, 2500);
+});

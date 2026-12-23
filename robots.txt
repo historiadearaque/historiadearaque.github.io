@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://historiadearaque.github.io/sitemap.xml
