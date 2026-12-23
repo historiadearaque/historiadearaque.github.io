@@ -1,0 +1,38 @@
+# Lê o Impostômetro a cada 3 horas e guarda o número no ramo "dados". O site fica no ramo "main" e não é tocado.
+name: Impostometro
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imposto.yml']
+permissions:
+  contents: write
+concurrency: imposto
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ler e conferir
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --max-time 30 -A 'contador-site/1.0' -H 'X-Requested-With: XMLHttpRequest' https://impostometro.com.br/Contador/Brasil -o bruto.json
+          python3 - <<'PY'
+          import json, re
+          d = json.load(open('bruto.json'))
+          v, i, dia = float(d['Valor']), float(d['Incremento']), d['Midnight'][:10]
+          assert re.fullmatch(r'20\d\d-\d\d-\d\d', dia) and 0 <= v < 2e13 and 2e4 < i < 1e6, d
+          json.dump({'total': round(v, 2), 'porSegundo': round(i, 2), 'dia': dia, 'lido': d['Data'][:16]}, open('imposto.json', 'w'))
+          PY
+          cat imposto.json
+      - name: Guardar no ramo dados
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir saida && mv imposto.json saida/ && cd saida
+          git init -q -b dados
+          git config user.name 'Histórias de Araque'
+          git config user.email '136140836+historiadearaque@users.noreply.github.com'
+          git add imposto.json && git commit -q -m 'Número do Impostômetro'
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dados

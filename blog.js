@@ -124,13 +124,33 @@ if (arquivo) {
   filtrar();
 }
 
-// Imposto: média por segundo vezes o tempo de página aberta.
+// Imposto: começa em zero e soma o ritmo por segundo. O ritmo é o oficial, copiado pelo robô; sem ele, a nossa estimativa.
 const painel = document.querySelector('.painel');
 if (painel) {
   const inicio = performance.timeOrigin;
-  const porSegundo = Number(painel.dataset.porSegundo);
-  const contar = () => { painel.textContent = 'R$ ' + Math.floor((Date.now() - inicio) / 1000 * porSegundo).toLocaleString('pt-BR'); };
+  const reais = n => 'R$ ' + Math.floor(n).toLocaleString('pt-BR');
+  const ano = document.querySelector('.imposto .ano');
+  let porSegundo = Number(painel.dataset.porSegundo);
+  let oficial = null;
+  const contar = () => {
+    const agora = Date.now();
+    painel.textContent = reais((agora - inicio) / 1000 * porSegundo);
+    if (oficial) ano.textContent = `No ano, já são ${reais(oficial.total + (agora - oficial.zero) / 1000 * porSegundo)}.`;
+  };
   document.querySelector('.legenda-painel').textContent = 'É quanto o Brasil pagou de imposto, em média, desde que tu abriu esta página.';
   contar();
   setInterval(contar, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1000 : 100);
+  fetch(painel.dataset.oficial, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+    const zero = Date.parse(d.dia + 'T00:00:00-03:00');
+    const idade = Date.now() - zero;
+    const anoAtual = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 4);
+    // Cópia de outro ano, com mais de 3 dias ou com número estranho não serve: fica a estimativa.
+    if (d.dia.slice(0, 4) !== anoAtual || !(idade >= 0 && idade < 3 * 864e5) || !(d.total >= 0) || !(d.porSegundo > 2e4 && d.porSegundo < 1e6)) return;
+    porSegundo = d.porSegundo;
+    oficial = { total: d.total, zero };
+    const [, mes, dia] = d.lido.slice(0, 10).split('-');
+    document.querySelector('.imposto .conta').textContent = `Total e ritmo do Impostômetro da ACSP, lidos em ${dia}/${mes} às ${d.lido.slice(11).replace(':', 'h')}, somando União, estados e municípios.`;
+    ano.hidden = false;
+    contar();
+  }).catch(() => {});
 }
