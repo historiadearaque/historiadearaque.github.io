@@ -70,3 +70,29 @@ if (comp) comp.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(url); comp.textContent = 'Link copiado'; } catch { comp.textContent = url; }
   setTimeout(() => { comp.textContent = 'Compartilhar esta história'; }, 2500);
 });
+
+// Arquivo da página inicial: carimbo e busca. Sem script, a lista inteira aparece.
+const arquivo = document.querySelector('.arquivo .fichas');
+if (arquivo) {
+  document.documentElement.classList.add('js');
+  const limpo = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const fichas = [...arquivo.children].map(li => ({ li, texto: limpo(li.textContent) }));
+  const botoes = [...document.querySelectorAll('.filtro')];
+  const busca = document.querySelector('#busca');
+  let selo = '';
+  const filtrar = () => {
+    const palavras = limpo(busca.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    fichas.forEach(({ li, texto }) => {
+      li.hidden = (selo && li.dataset.selo !== selo) || !palavras.every(p => texto.includes(p));
+      if (!li.hidden) n++;
+    });
+    botoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.selo === selo)));
+    document.querySelector('.arquivo .conta').textContent = n === 1 ? '1 história' : `${n} histórias`;
+    document.querySelector('.arquivo .vazio').hidden = n > 0;
+  };
+  botoes.forEach(b => b.addEventListener('click', () => { selo = selo === b.dataset.selo ? '' : b.dataset.selo; filtrar(); }));
+  busca.addEventListener('input', filtrar);
+  document.querySelector('.limpar').addEventListener('click', () => { selo = ''; busca.value = ''; filtrar(); busca.focus(); });
+  filtrar();
+}

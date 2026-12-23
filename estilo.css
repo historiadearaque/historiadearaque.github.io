@@ -1,7 +1,7 @@
 :root{--tinta:#17120f;--petroleo:#1d5f66;--listra:#246d74;--vinho:#7a1424;--mostarda:#ecb93f;--placa:#fffdf3;--fundo:#e3eeed;--texto:#26211e;--suave:#51605f;
 --verdade:#17663a;--araque:#a3122a;--prova:#3b4a86;--conta:#7d5200;--serifa:Georgia,"Noto Serif","Times New Roman",serif;--placas:Verdana,"DejaVu Sans","Segoe UI",sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:5.5rem;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:5.5rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fundo);color:var(--texto);font:1.125rem/1.68 var(--serifa)}
 img{display:block;max-width:100%;height:auto}
 a{color:#174f86;text-underline-offset:.16em}
@@ -104,6 +104,30 @@ figcaption{font:.8rem/1.5 var(--placas);color:var(--suave);margin-top:.5rem}
 .carimbos .selo{justify-self:start}
 .so-texto{padding:2.6rem 0 4rem}.so-texto .texto{margin-inline:auto}.texto .carimbos ul{grid-template-columns:1fr}
 
+.vitrine h2{font-size:1.9rem;margin-bottom:1.3rem}.vitrine h3{font-size:1.4rem}
+.portas{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem;font:.95rem/1.4 var(--placas)}
+.arquivo{background:var(--placa);border-block:4px solid var(--tinta);margin-top:3rem;padding:3rem 0 3.4rem}
+.arquivo h2{font-size:1.9rem;margin-bottom:.6rem}.arquivo p{margin:0 0 1.4rem;max-width:42rem}
+.so-js{display:none}.js .so-js{display:block}
+.filtros{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.filtro{width:100%;height:100%;display:grid;grid-template-columns:1fr auto;gap:.8rem .5rem;align-content:start;align-items:center;justify-items:start;text-align:left;background:var(--fundo);color:var(--texto);border:3px solid var(--tinta);border-radius:8px;padding:1rem .9rem;font:.84rem/1.5 var(--placas);cursor:pointer}
+.filtro>span:not(.selo){grid-row:2;grid-column:1/-1}.filtro small{font:700 1.3rem/1 var(--serifa)}
+.filtro .selo{font-size:.92rem;padding:.55rem .6rem}
+.filtro:hover{background:#cfe1df}.filtro[aria-pressed=true]{background:var(--mostarda)}
+.busca{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;font:.9rem/1.4 var(--placas)}
+.busca input{flex:1 1 14rem;min-width:0;font:1rem/1.3 var(--placas);color:var(--tinta);background:#fff;border:3px solid var(--tinta);border-radius:8px;padding:.7rem .9rem}
+.busca input:focus-visible{outline:3px solid var(--mostarda);outline-offset:2px}
+.arquivo .conta{font:.86rem/1.5 var(--placas);margin-bottom:.5rem}
+.fichas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:0 2.5rem}
+.fichas li[hidden]{display:none}
+.fichas a{display:flex;gap:.8rem;height:100%;padding:1rem .4rem;color:var(--texto);text-decoration:none;border-bottom:2px solid #d5d0bd}
+.fichas a:hover{background:#f3ecd2}.fichas a:hover strong{text-decoration:underline}
+.fichas .ponto{margin-top:.45rem}.fichas strong{display:block;font-size:1.12rem;line-height:1.3;color:var(--tinta)}
+.fichas a>span>span{display:block;font-size:1rem;line-height:1.5}.fichas small{font:.78rem/1.5 var(--placas);color:var(--suave)}
+.limpar{font:inherit;color:#174f86;background:none;border:0;padding:.4rem 0;text-decoration:underline;cursor:pointer}
+.casa{display:grid;grid-template-columns:1fr 1fr;gap:2rem 4rem;padding:3rem 0 3.4rem}.casa h2{font-size:1.5rem;margin-bottom:.6rem}.casa p{margin:0 0 .8rem}
+@media(max-width:62rem){.filtros{grid-template-columns:1fr 1fr}}
+
 .rodape{background:var(--tinta);color:#ece7e2;font:.86rem/1.65 var(--placas);padding:2rem 0}
 .rodape p{margin:.35rem 0;max-width:44rem}.rodape a{color:#ffd77a;margin-right:1.4rem}
 
@@ -129,8 +153,8 @@ html{scroll-padding-top:7rem}
 .abre{padding:1.4rem 0 0}.abre .faixa{grid-template-columns:1fr;gap:1.2rem;justify-items:center}
 .abre .placa{margin:0;padding:1.3rem}.boneco{width:11.5rem}
 .destaque{grid-template-columns:1fr;gap:1.2rem}
-.vitrine{padding-top:2rem}
+.vitrine{padding-top:2rem}.casa{grid-template-columns:1fr}
+.filtros{gap:.7rem}.filtro{padding:.8rem .6rem}.filtro>span:not(.selo){display:none}.filtro .selo{font-size:.8rem;padding:.5rem .45rem}
 .carimbos li{grid-template-columns:1fr;gap:.7rem}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.topo,.indice,.acao,.vizinhos,.pular{display:none}.miolo{display:block}}
